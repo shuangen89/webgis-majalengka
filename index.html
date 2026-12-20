@@ -46,12 +46,35 @@ select{font:15px Manrope,system-ui,sans-serif;width:100%;min-height:38px;padding
 .lbl{background:none;border:0;font:700 12px/1.1 Manrope,system-ui,sans-serif;color:#101418;text-align:center;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
 .lbl span{display:inline-block;transform:translate(-50%,-50%)}
 .hide-lbl .lbl{display:none}
+.lbl.code span{font:700 11px/1 Manrope,system-ui,sans-serif;padding:1px 4px;border-radius:3px;background:rgba(255,255,255,.8);border:1px solid #101418;text-shadow:none}
+.lbl.uji span{transform:translate(8px,-130%);font-size:13px;background:#ffd84a;border:1px solid #101418;padding:1px 4px;border-radius:3px;text-shadow:none}
+.hide-lbl .lbl.uji{display:block}
+.lbl.code.soil span{background:rgba(255,246,204,.9);font-style:italic}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.seg label{display:flex;justify-content:center;align-items:center;min-height:36px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:600;font-size:14px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#101418;color:#fff;border-color:#101418}
+.seg label:has(input:focus-visible){outline:2px solid #ffd84a;outline-offset:2px}
+.sc4{grid-template-columns:repeat(4,1fr)}
+.dim{opacity:.45;pointer-events:none}
+.steps,.bul{margin:4px 0 10px;padding-left:20px;font-size:13.5px}.steps li,.bul li{margin:4px 0}.steps code{font-size:12.5px}
+.dl{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 8px;align-items:center;font-size:13px}
+.dl a{display:flex;align-items:center;justify-content:center;min-height:34px;border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600}
+.dl a:hover{background:light-dark(#fff6cc,#2d2a14)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:13.5px}
+details summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center}
+details p,details li{margin:6px 0;color:var(--ink)}details ul{padding-left:18px;margin:4px 0}
+#info td.h{font-weight:700;text-align:left;padding-top:6px}
+.aff{font-size:12.5px;color:var(--mut);margin:0}
+.aff b{color:var(--ink);font-weight:700}
 .leaflet-popup-content{font-size:13px;margin:10px 12px}
 @media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:62vh auto}aside{border-left:0;border-top:1px solid var(--line)}header p{display:none}}
 </style>
 </head>
 <body>
-<header><h1>Kerentanan gerakan tanah Kabupaten Majalengka</h1><p>Purwarupa WebGIS disertasi: skenario A–D, ZKGT PVMBG, litologi, tanah, dan inventori 303 kejadian</p></header>
+<header><div><h1>Kerentanan gerakan tanah Kabupaten Majalengka</h1>
+<p class="aff"><b>Twin Hosea Widodo Kristyanto (2026)</b> · Program Studi Doktor Teknik Geologi, Universitas Padjadjaran · Program Studi Geologi, Universitas Indonesia</p></div>
+<p>Purwarupa WebGIS disertasi: 8 peta kerentanan (LR dan FR, skenario A–D), ZKGT PVMBG, litologi, tanah, dan inventori 303 kejadian</p></header>
 <main>
 <div id="map" role="region" aria-label="Peta"></div>
 <aside>
@@ -59,16 +82,71 @@ select{font:15px Manrope,system-ui,sans-serif;width:100%;min-height:38px;padding
 <select id="bm" aria-label="Peta dasar"><option value="none">Relief DEMNAS saja</option><option value="osm">OpenStreetMap</option><option value="sat">Citra satelit (Esri)</option></select>
 <h2>Peta utama</h2>
 <div id="base"></div>
-<label class="small" for="op">Transparansi lapisan</label>
+<div id="lsmctl">
+<label class="small">Model</label>
+<div class="seg" role="radiogroup" aria-label="Model"><label><input type="radio" name="mdl" value="LR" checked>Regresi logistik</label><label><input type="radio" name="mdl" value="FR">Frequency ratio</label></div>
+<label class="small">Skenario</label>
+<div class="seg sc4" role="radiogroup" aria-label="Skenario"><label title="Titik, 12 faktor"><input type="radio" name="scn" value="A">A</label><label title="Titik, 7 faktor"><input type="radio" name="scn" value="B">B</label><label title="Poligon, 12 faktor"><input type="radio" name="scn" value="C">C</label><label title="Poligon, 7 faktor"><input type="radio" name="scn" value="D" checked>D</label></div>
+<p class="note" id="scdesc"></p>
+</div>
+<label class="small" for="op">Transparansi peta utama</label>
 <input id="op" type="range" min="0.2" max="1" step="0.05" value="0.85">
+<h2>Tumpang susun batuan dan tanah</h2>
+<div id="geo"></div>
+<label class="small" for="op2">Transparansi tumpang susun</label>
+<input id="op2" type="range" min="0.1" max="0.9" step="0.05" value="0.45">
+<h2>Label peta</h2>
+<div id="lbls"></div>
 <h2>Lapisan tambahan</h2>
 <div id="ovl"></div>
 <h2>Legenda</h2>
 <div id="legend" class="leg"></div>
 <h2 style="display:flex;justify-content:space-between;align-items:center">Informasi lokasi <button id="clr" type="button" hidden>Hapus pilihan</button></h2>
-<div id="info"><span class="note">Klik peta untuk melihat kelas kerentanan skenario A–D, zona ZKGT, litologi, dan jenis tanah di lokasi tersebut.</span></div>
-<h2>Catatan</h2>
-<p class="note">Kelas kerentanan adalah peringkat relatif di dalam kabupaten (persentil luas 50/20/15/10/5%), bukan probabilitas keruntuhan absolut. A = titik, 12 faktor; B = titik, 7 faktor; C = poligon, 12 faktor; D = poligon, 7 faktor. ZKGT: Pusat Vulkanologi dan Mitigasi Bencana Geologi (2016). Litologi: Peta Geologi Lembar Arjawinangun dan Tasikmalaya. Jenis tanah: Bappelitbangda Kabupaten Majalengka (2025). Purwarupa ini belum merupakan peta resmi.</p>
+<div id="info"><span class="note">Klik peta untuk melihat kelas kerentanan kedelapan peta, zona ZKGT, litologi, dan jenis tanah di lokasi tersebut.</span></div>
+<h2>Unduh peta kerentanan (GeoTIFF)</h2>
+<ol class="steps"><li>Tentukan model (LR atau FR) dan skenario (A–D) yang dibutuhkan; panduan skenario ada pada bagian <b>Skenario dan metodologi</b>.</li>
+<li>Klik tombol pada tabel di bawah, misalnya <b>LR D</b> untuk regresi logistik skenario D.</li>
+<li>Berkas <code>.tif</code> tersimpan di folder unduhan peramban (±1,5–2 MB per berkas).</li>
+<li>Buka berkas di ArcGIS Pro atau QGIS, lalu beri simbologi berdasarkan nilai unik 1–5.</li>
+<li>Cantumkan sumber: Kristyanto (2026).</li></ol>
+<div class="dl"><span></span><b class="note" style="text-align:center">LR</b><b class="note" style="text-align:center">FR</b>
+<span>A</span><a href="unduh/LSM_Majalengka_LR_A_kelas.tif" download>LR A</a><a href="unduh/LSM_Majalengka_FR_A_kelas.tif" download>FR A</a>
+<span>B</span><a href="unduh/LSM_Majalengka_LR_B_kelas.tif" download>LR B</a><a href="unduh/LSM_Majalengka_FR_B_kelas.tif" download>FR B</a>
+<span>C</span><a href="unduh/LSM_Majalengka_LR_C_kelas.tif" download>LR C</a><a href="unduh/LSM_Majalengka_FR_C_kelas.tif" download>FR C</a>
+<span>D</span><a href="unduh/LSM_Majalengka_LR_D_kelas.tif" download>LR D</a><a href="unduh/LSM_Majalengka_FR_D_kelas.tif" download>FR D</a></div>
+<p class="small" style="margin:10px 0 2px;font-weight:700">Keterangan berkas</p>
+<ul class="bul">
+<li>Nilai piksel: 1 sangat rendah, 2 rendah, 3 sedang, 4 tinggi, 5 sangat tinggi; 0 di luar kabupaten</li>
+<li>Ukuran sel 8,36 m</li>
+<li>Sistem koordinat WGS 84/UTM zona 48S (EPSG:32748)</li>
+<li>Hanya peta kerentanan yang dapat diunduh</li>
+<li>Bukan peta resmi dan tidak menggantikan penyelidikan geologi teknik</li></ul>
+<h2>Skenario dan metodologi</h2>
+<details><summary>Empat skenario</summary>
+<p>Keempat skenario memakai 303 kejadian gerakan tanah 2013–2023 dan 303 sampel non-longsor yang sama; yang berbeda hanya cara kejadian direpresentasikan dan jumlah faktor.</p>
+<ul><li><b>A</b>: inventori titik, 12 faktor</li><li><b>B</b>: inventori titik, 7 faktor efektif</li><li><b>C</b>: inventori poligon, 12 faktor</li><li><b>D</b>: inventori poligon, 7 faktor efektif</li></ul>
+<p>12 faktor: kemiringan lereng, elevasi, aspek, plan curvature, profile curvature, terrain roughness, slope roughness, TWI, kerapatan sesar, NDVI, curah hujan, dan litologi. Tujuh faktor efektif (kemiringan lereng, plan curvature, profile curvature, kerapatan sesar, NDVI, curah hujan, dan litologi) dipilih dengan GVIF, information gain ratio, dan stabilitas LASSO.</p></details>
+<details><summary>Model dan validasi</summary>
+<p><b>Regresi logistik (LR)</b> adalah model utama: prediktor terstandardisasi dengan regularisasi L2 ringan (C = 10). <b>Frequency ratio (FR)</b> adalah model pembanding: indeks kerentanan adalah jumlah ln FR seluruh faktor, dengan faktor kontinu dibagi menjadi 10 kelas kuantil.</p>
+<p>Kinerja diuji dengan validasi silang spasial (15 blok, 5 lipatan × 10 ulangan) dan seleksi faktor bersarang. Pada validasi tersebut, AUC model FR 0,006–0,013 lebih rendah daripada LR.</p>
+<p>Peta di sini dilatih dengan seluruh sampel. Model poligon (C, D) diterapkan pada raster faktor yang dihaluskan 5 × 5 sel, model titik (A, B) pada raster asli.</p></details>
+<details><summary>Kelas kerentanan</summary>
+<p>Kelas adalah peringkat relatif di dalam kabupaten berdasarkan persentil luas: sangat rendah 50%, rendah 20%, sedang 15%, tinggi 10%, dan sangat tinggi 5%. Kelas bukan probabilitas keruntuhan absolut. Peta konsistensi memakai keempat peta LR.</p>
+<p><b>Batas penggunaan.</b> Peta ini adalah hasil penelitian, bukan peta resmi. Peta tidak menggantikan penyelidikan geologi teknik sebelum pembangunan pada lereng dan tidak menyatakan waktu terjadinya gerakan tanah.</p></details>
+<details><summary>Sumber data</summary>
+<ul class="bul"><li>ZKGT: Pusat Vulkanologi dan Mitigasi Bencana Geologi (versi digital 2016)</li>
+<li>Litologi: Peta Geologi Lembar Arjawinangun, Cirebon, Indramayu, dan Tasikmalaya, Badan Geologi</li>
+<li>Jenis tanah: Bappelitbangda Kabupaten Majalengka (2025)</li>
+<li>Batas administrasi dan DEMNAS: Badan Informasi Geospasial</li>
+<li>Sesar: Badan Geologi dan PuSGeN (2017)</li></ul>
+<p>Kode satuan batuan mengikuti simbol pada peta geologi sumber. Kode jenis tanah (Al, An, Gr, …) adalah singkatan tampilan WebGIS ini.</p></details>
+<details open><summary>Hak cipta dan tim penelitian</summary>
+<p>© 2026 <b>Twin Hosea Widodo Kristyanto</b>. Purwarupa ini merupakan bagian dari disertasi pada Program Studi Doktor Teknik Geologi, Universitas Padjadjaran, dan dikembangkan di Program Studi Geologi, Universitas Indonesia.</p>
+<p style="margin-bottom:2px"><b>Promotor</b></p>
+<ol class="bul" style="margin-top:2px"><li>Prof. Dr. Ir. Dicky Muslim, M.Sc.</li><li>Dr. Ir. Zufialdi Zakaria, M.T.</li><li>Dr. Prahara Iqbal, M.T.</li></ol>
+<p style="margin-bottom:2px"><b>Kolaborator</b></p>
+<ul class="bul" style="margin-top:2px"><li>M. F. Dovanega Satjadibrata, S.Si.</li></ul>
+<p>Purwarupa ini belum merupakan peta resmi.</p></details>
 </aside>
 </main>
 <script src="leaflet.js"></script>
@@ -77,87 +155,119 @@ select{font:15px Manrope,system-ui,sans-serif;width:100%;min-height:38px;padding
 const B=[[-7.10,107.90],[-6.50,108.45]];
 const LSM=[['Sangat rendah','#1A9641'],['Rendah','#A6D96A'],['Sedang','#FFFFBF'],['Tinggi','#FDAE61'],['Sangat tinggi','#D7191C']];
 const ZK=[['Sangat rendah','#1A9641'],['Rendah','#A6D96A'],['Menengah','#FDAE61'],['Tinggi','#D7191C']];
-const KON=[['Tinggi/sangat tinggi pada keempat skenario','#B2182B'],['Tinggi/sangat tinggi pada sebagian skenario','#F4A582']];
+const KON=[['Tinggi/sangat tinggi pada keempat skenario LR','#B2182B'],['Tinggi/sangat tinggi pada sebagian skenario LR','#F4A582']];
+const SCD={A:'Inventori titik, 12 faktor',B:'Inventori titik, 7 faktor efektif',C:'Inventori poligon, 12 faktor',D:'Inventori poligon, 7 faktor efektif'};
+const MDL={LR:'regresi logistik',FR:'frequency ratio'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let META=null,GRID=null;
 const map=L.map('map',{zoomSnap:0.25,attributionControl:true,minZoom:9,maxZoom:16}).fitBounds([[-7.08,107.92],[-6.52,108.43]]);
 map.attributionControl.setPrefix('Leaflet');
+map.attributionControl.addAttribution('© 2026 T. H. W. Kristyanto · S3 Teknik Geologi Unpad · Geologi UI');
 L.control.scale({imperial:false}).addTo(map);
+[['hs',280],['main',300],['geo',350]].forEach(([n,z])=>{map.createPane(n).style.zIndex=z;map.getPane(n).style.pointerEvents='none'});
 const BM={osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}),sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Citra © Esri'})};let bmCur=null;
 document.getElementById('bm').addEventListener('change',e=>{if(bmCur)map.removeLayer(bmCur);bmCur=BM[e.target.value]||null;if(bmCur){bmCur.addTo(map);bmCur.bringToBack()}hs.setOpacity(bmCur?0.35:0.9)});
-const hs=L.imageOverlay('data/hillshade.png',B,{opacity:0.9}).addTo(map);
-const bases=[
- {id:'D',name:'Skenario D (poligon, 7 faktor)',img:'lsm_D.png',leg:LSM},
- {id:'C',name:'Skenario C (poligon, 12 faktor)',img:'lsm_C.png',leg:LSM},
- {id:'B',name:'Skenario B (titik, 7 faktor)',img:'lsm_B.png',leg:LSM},
- {id:'A',name:'Skenario A (titik, 12 faktor)',img:'lsm_A.png',leg:LSM},
- {id:'kon',name:'Konsistensi kelas tinggi A–D',img:'konsistensi.png',leg:KON},
- {id:'zk',name:'ZKGT PVMBG (2016)',img:'zkgt.png',leg:ZK},
- {id:'lit',name:'Litologi',img:'litologi.png',leg:'geo'},
- {id:'soil',name:'Jenis tanah',img:'tanah.png',leg:'soil'},
- {id:'none',name:'Relief saja',img:null,leg:[]}];
-const ov={};let cur=null;
-bases.forEach(b=>{if(b.img)ov[b.id]=L.imageOverlay('data/'+b.img,B,{opacity:0.85,interactive:false})});
-document.getElementById('base').innerHTML=bases.map((b,i)=>`<label class="opt${i?'':' on'}"><input type="radio" name="base" value="${b.id}"${i?'':' checked'}>${b.name}</label>`).join('');
-function legend(b){
-  let items=b.leg;
-  if(items==='geo')items=META?META.geo:[];if(items==='soil')items=META?META.soil:[];
-  const extra=[];
-  if(layers.inv.on)extra.push(['Poligon gerakan tanah (303)','#5b0000']);
-  if(layers.lap.on)extra.push(['Titik pengamatan lapangan','#2C7BB6']);
-  document.getElementById('legend').innerHTML=items.concat(extra).map(([n,c])=>`<div><span class="sw" style="background:${c}"></span>${esc(n)}</div>`).join('')||'<span class="note">Relief DEMNAS</span>';
+const hs=L.imageOverlay('data/hillshade.png',B,{opacity:0.9,pane:'hs'}).addTo(map);
+const io=(f,p,o)=>L.imageOverlay('data/'+f,B,{opacity:o,interactive:false,pane:p});
+const LS={};['LR','FR'].forEach(m=>'ABCD'.split('').forEach(s=>LS[m+s]=io(`lsm_${m}_${s}.png`,'main',0.85)));
+const OTH={kon:io('konsistensi.png','main',0.85),zk:io('zkgt.png','main',0.85)};
+const GEO={lit:io('litologi.png','geo',0.45),soil:io('tanah.png','geo',0.45)};
+const mains=[{id:'lsm',name:'Peta kerentanan gerakan tanah'},{id:'kon',name:'Konsistensi kelas tinggi A–D (LR)'},{id:'zk',name:'ZKGT PVMBG (2016)'},{id:'none',name:'Tanpa peta utama'}];
+const geos=[{id:'none',name:'Tidak ada'},{id:'lit',name:'Satuan batuan (litologi)'},{id:'soil',name:'Jenis tanah'}];
+const opt=(nm,arr,def)=>arr.map(b=>`<label class="opt${b.id===def?' on':''}"><input type="radio" name="${nm}" value="${b.id}"${b.id===def?' checked':''}>${b.name}</label>`).join('');
+document.getElementById('base').innerHTML=opt('base',mains,'lsm');
+document.getElementById('geo').innerHTML=opt('geo',geos,'none');
+const st={main:'lsm',m:'LR',s:'D',geo:'none'};let curMain=null,curGeo=null;
+const val=id=>+document.getElementById(id).value;
+function mark(nm,v){document.querySelectorAll(`input[name=${nm}]`).forEach(i=>i.closest('.opt')?.classList.toggle('on',i.value===v))}
+function render(){
+  if(curMain)map.removeLayer(curMain);
+  curMain=st.main==='lsm'?LS[st.m+st.s]:OTH[st.main]||null;
+  if(curMain)curMain.setOpacity(val('op')).addTo(map);
+  if(curGeo)map.removeLayer(curGeo);
+  curGeo=GEO[st.geo]||null;if(curGeo)curGeo.setOpacity(val('op2')).addTo(map);
+  document.getElementById('lsmctl').classList.toggle('dim',st.main!=='lsm');
+  document.getElementById('scdesc').textContent=`Peta ${MDL[st.m]}, skenario ${st.s}: ${SCD[st.s].toLowerCase()}.`;
+  mark('base',st.main);mark('geo',st.geo);legend();
 }
-function setBase(id){
-  if(cur&&ov[cur])map.removeLayer(ov[cur]);
-  cur=id;const b=bases.find(x=>x.id===id);
-  if(ov[id]){ov[id].setOpacity(+document.getElementById('op').value).addTo(map);ov[id].bringToBack();hs.bringToBack();}
-  document.querySelectorAll('#base .opt').forEach(l=>l.classList.toggle('on',l.querySelector('input').value===id));
-  legend(b);
-}
-document.getElementById('base').addEventListener('change',e=>setBase(e.target.value));
-document.getElementById('op').addEventListener('input',e=>{if(ov[cur])ov[cur].setOpacity(+e.target.value)});
+document.getElementById('base').addEventListener('change',e=>{st.main=e.target.value;render()});
+document.getElementById('geo').addEventListener('change',e=>{st.geo=e.target.value;render()});
+document.querySelectorAll('input[name=mdl]').forEach(i=>i.addEventListener('change',e=>{st.m=e.target.value;render()}));
+document.querySelectorAll('input[name=scn]').forEach(i=>i.addEventListener('change',e=>{st.s=e.target.value;render()}));
+document.getElementById('op').addEventListener('input',()=>{if(curMain)curMain.setOpacity(val('op'))});
+document.getElementById('op2').addEventListener('input',()=>{if(curGeo)curGeo.setOpacity(val('op2'))});
+// labels
+const lbls={kec:{name:'Nama kecamatan',on:true,lyr:null},geo:{name:'Kode satuan batuan',on:false,lyr:null},soil:{name:'Kode jenis tanah',on:false,lyr:null}};
+document.getElementById('lbls').innerHTML=Object.entries(lbls).map(([k,v])=>`<label class="opt${v.on?' on':''}"><input type="checkbox" value="${k}"${v.on?' checked':''}>${v.name}</label>`).join('');
+document.getElementById('lbls').addEventListener('change',e=>{const v=lbls[e.target.value];v.on=e.target.checked;e.target.parentElement.classList.toggle('on',v.on);if(v.lyr){v.on?v.lyr.addTo(map):map.removeLayer(v.lyr)}legend()});
+const mkLbl=(ll,txt,cls)=>L.marker(ll,{icon:L.divIcon({className:'lbl '+cls,html:'<span>'+esc(txt)+'</span>',iconSize:[0,0]}),interactive:false,keyboard:false});
 // vector layers
 const layers={
  kec:{name:'Batas kecamatan',on:true,lyr:null},
- lbl:{name:'Nama kecamatan',on:true,lyr:null},
  inv:{name:'Inventori gerakan tanah 2013–2023',on:true,lyr:null},
  ses:{name:'Sesar',on:false,lyr:null},
  lap:{name:'Titik pengamatan lapangan (Nov 2026)',on:true,lyr:null}};
 document.getElementById('ovl').innerHTML=Object.entries(layers).map(([k,v])=>`<label class="opt${v.on?' on':''}"><input type="checkbox" value="${k}"${v.on?' checked':''}>${v.name}</label>`).join('');
-document.getElementById('ovl').addEventListener('change',e=>{const k=e.target.value,v=layers[k];v.on=e.target.checked;e.target.parentElement.classList.toggle('on',v.on);if(v.lyr){v.on?v.lyr.addTo(map):map.removeLayer(v.lyr)}legend(bases.find(x=>x.id===cur));});
+document.getElementById('ovl').addEventListener('change',e=>{const k=e.target.value,v=layers[k];v.on=e.target.checked;e.target.parentElement.classList.toggle('on',v.on);if(v.lyr){v.on?v.lyr.addTo(map):map.removeLayer(v.lyr)}legend()});
+function block(title,items,code){return `<div style="margin-top:6px"><b>${esc(title)}</b></div>`+items.map(it=>`<div>${code?`<span style="min-width:88px;flex:none;font-weight:700;white-space:nowrap">${esc(it[2])}</span>`:''}<span class="sw" style="background:${it[1]}"></span>${esc(it[0])}</div>`).join('')}
+function legend(){
+  let h='';
+  if(st.main==='lsm')h+=block(`Kelas kerentanan (${st.m} ${st.s})`,LSM);
+  else if(st.main==='kon')h+=block('Konsistensi kelas tinggi',KON);
+  else if(st.main==='zk')h+=block('ZKGT PVMBG',ZK);
+  if(META){
+    if(st.geo==='lit'||lbls.geo.on)h+=block('Satuan batuan',META.geo,lbls.geo.on);
+    if(st.geo==='soil'||lbls.soil.on)h+=block('Jenis tanah',META.soil,lbls.soil.on);}
+  const extra=[];
+  if(layers.inv.on)extra.push(['Poligon gerakan tanah (303)','#5b0000']);
+  if(layers.lap.on)extra.push(['Titik pengamatan lapangan','#2C7BB6']);
+  if(extra.length)h+=block('Lapisan lain',extra);
+  document.getElementById('legend').innerHTML=h||'<span class="note">Relief DEMNAS</span>';
+}
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r});
 let KEC=null;
-Promise.all([get('data/meta.json').then(r=>r.json()),get('data/grid.json').then(r=>r.json()).then(j=>{const t=atob(j.b64),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer})]).then(([m,g])=>{META=m;GRID=new Uint8Array(g);setBase(cur||'D')}).catch(()=>{});
+// grid.png: lapisan (A–D LR, A–D FR, ZKGT, batuan, tanah) disusun vertikal, nilai di kanal merah
+const loadGrid=()=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);ok(x.getImageData(0,0,im.width,im.height).data)};im.onerror=no;im.src='data/grid.png'});
+Promise.all([get('data/meta.json').then(r=>r.json()),loadGrid()]).then(([m,d])=>{META=m;const N=m.nx*m.ny,K=m.layers.length;GRID=new Uint8Array(N*K);for(let k=0;k<K;k++)for(let i=0;i<N;i++)GRID[i*K+k]=d[(k*N+i)*4];legend()}).catch(()=>{});
+get('data/label_kode.json').then(r=>r.json()).then(d=>{['geo','soil'].forEach(k=>{lbls[k].lyr=L.layerGroup(d[k].map(([x,y,c])=>mkLbl([y,x],c,'code '+k)));if(lbls[k].on)lbls[k].lyr.addTo(map)})}).catch(()=>{});
 get('data/kecamatan.geojson').then(r=>r.json()).then(d=>{KEC=d;layers.kec.lyr=L.geoJSON(d,{style:{color:'#222',weight:0.8,dashArray:'4 3',fill:false},interactive:false});if(layers.kec.on)layers.kec.lyr.addTo(map);
- layers.lbl.lyr=L.layerGroup(d.features.filter(f=>f.properties.lx!=null).map(f=>L.marker([f.properties.ly,f.properties.lx],{icon:L.divIcon({className:'lbl',html:'<span>'+esc(f.properties.nama)+'</span>',iconSize:[0,0]}),interactive:false,keyboard:false})));if(layers.lbl.on)layers.lbl.lyr.addTo(map)}).catch(()=>{});
+ lbls.kec.lyr=L.layerGroup(d.features.filter(f=>f.properties.lx!=null).map(f=>mkLbl([f.properties.ly,f.properties.lx],f.properties.nama,'')));if(lbls.kec.on)lbls.kec.lyr.addTo(map)}).catch(()=>{});
 get('data/inventori.geojson').then(r=>r.json()).then(d=>{layers.inv.lyr=L.geoJSON(d,{style:{color:'#5b0000',weight:1,fillColor:'#5b0000',fillOpacity:0.7},onEachFeature:(f,l)=>l.bindPopup(`<b>${esc(f.properties.LS_ID)}</b><br>Luas ±${Math.round(f.properties.luas_m2).toLocaleString('id-ID')} m²`)});if(layers.inv.on)layers.inv.lyr.addTo(map)}).catch(()=>{});
 get('data/sesar.geojson').then(r=>r.json()).then(d=>{const nm={PUSGEN:'PuSGeN (2017)',ACTIVE:'Sesar aktif',GEOMAP:'Peta geologi'};layers.ses.lyr=L.geoJSON(d,{style:{color:'#000',weight:1.4},onEachFeature:(f,l)=>l.bindPopup('Sesar: '+esc(nm[f.properties.sumber]||f.properties.sumber))});if(layers.ses.on)layers.ses.lyr.addTo(map)}).catch(()=>{});
 get('data/lapangan.geojson').then(r=>r.json()).then(d=>{const col={'Longsor/kerusakan jalan':'#D7191C','Mata air':'#2C7BB6','Singkapan batuan/profil tanah':'#8C510A','Pengamatan geomorfologi':'#1A9641','Pengamatan (deskripsi menyusul)':'#9e9e9e'};
  layers.lap.lyr=L.geoJSON(d,{pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:6,color:'#000',weight:1,fillColor:col[f.properties.kategori]||'#fff',fillOpacity:1}),
- onEachFeature:(f,l)=>{const p=f.properties,k=String(p.kelas||'').split('/');l.bindPopup(`<b>${esc(p.label)}</b> · ${esc(p.kategori)}<br>${esc(p.ket)}<br><span class="note">Kelas A/B/C/D: ${k.map(v=>esc(LSM[+v-1]?.[0]||'–')).join(' / ')}</span>`)}});
+ onEachFeature:(f,l)=>{const p=f.properties,k=String(p.kelas||'').split('/');l.bindPopup(`<b>${esc(p.label)}</b> · ${esc(p.kategori)}<br>${esc(p.ket)}<br><span class="note">Kelas LR A/B/C/D: ${k.map(v=>esc(LSM[+v-1]?.[0]||'–')).join(' / ')}</span>`)}});
  if(layers.lap.on)layers.lap.lyr.addTo(map)}).catch(()=>{});
 // identify
 function pip(pt,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))c=!c}return c}
 function inPoly(pt,g){const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;return polys.some(p=>pip(pt,p[0])&&!p.slice(1).some(h=>pip(pt,h)))}
 const mk=L.circleMarker([0,0],{radius:5,color:'#101418',weight:2,fillColor:'#ffd84a',fillOpacity:1});
+const cell=v=>{const L5=LSM[v-1];return L5?`<span class="k" style="background:${L5[1]}"></span>${L5[0]}`:'–'};
 map.on('click',e=>{
   const {lat,lng}=e.latlng;mk.setLatLng(e.latlng).addTo(map);
   let rows=`<tr><td>Koordinat</td><td>${lat.toFixed(5)}, ${lng.toFixed(5)}</td></tr>`;
-  if(META&&GRID){const[w,s,ea,n]=META.bounds,c=Math.floor((lng-w)/META.res),r=Math.floor((n-lat)/META.res);
-    if(c>=0&&r>=0&&c<META.nx&&r<META.ny){const o=(r*META.nx+c)*7,v=GRID.subarray(o,o+7);
-      if(v[0]){['A','B','C','D'].forEach((s,i)=>{const L5=LSM[v[i]-1];rows+=`<tr><td>Skenario ${s}</td><td><span class="k" style="background:${L5[1]}"></span>${L5[0]}</td></tr>`});
-        if(v[4])rows+=`<tr><td>ZKGT PVMBG</td><td><span class="k" style="background:${ZK[v[4]-1][1]}"></span>${ZK[v[4]-1][0]}</td></tr>`;
-        if(v[5])rows+=`<tr><td>Litologi</td><td>${esc(META.geo[v[5]-1][0])}</td></tr>`;
-        if(v[6])rows+=`<tr><td>Jenis tanah</td><td>${esc(META.soil[v[6]-1][0])}</td></tr>`;}
+  if(META&&GRID){const NL=META.layers.length,[w,s,ea,n]=META.bounds,c=Math.floor((lng-w)/META.res),r=Math.floor((n-lat)/META.res);
+    if(c>=0&&r>=0&&c<META.nx&&r<META.ny){const v=GRID.subarray((r*META.nx+c)*NL,(r*META.nx+c+1)*NL);
+      if(v[0]){rows+='<tr><td class="h">Skenario</td><td class="h" style="text-align:right">LR · FR</td></tr>';
+        'ABCD'.split('').forEach((x,i)=>{rows+=`<tr><td>${x}</td><td>${cell(v[i])}<br>${cell(v[i+4])}</td></tr>`});
+        if(v[8])rows+=`<tr><td>ZKGT PVMBG</td><td><span class="k" style="background:${ZK[v[8]-1][1]}"></span>${ZK[v[8]-1][0]}</td></tr>`;
+        if(v[9])rows+=`<tr><td>Satuan batuan</td><td>${esc(META.geo[v[9]-1][2])} · ${esc(META.geo[v[9]-1][0])}</td></tr>`;
+        if(v[10])rows+=`<tr><td>Jenis tanah</td><td>${esc(META.soil[v[10]-1][2])} · ${esc(META.soil[v[10]-1][0])}</td></tr>`;}
       else rows+='<tr><td colspan="2" class="note">Di luar Kabupaten Majalengka</td></tr>';}}
-  if(KEC){const f=KEC.features.find(f=>inPoly([lng,lat],f.geometry));if(f){const p=f.properties;rows+=`<tr><td colspan="2"><b>Kecamatan ${esc(p.nama)}</b></td></tr><tr><td>Luas</td><td>${p.luas==null?'–':p.luas.toLocaleString('id-ID')+' km²'}</td></tr><tr><td>Kejadian 2013–2023</td><td>${p.kejadian}</td></tr>`+(p.hvA==null?'':`<tr><td>Tinggi + sangat tinggi A/C</td><td>${p.hvA.toLocaleString('id-ID')}/${p.hvC.toLocaleString('id-ID')} km²</td></tr><tr><td>Luas berpindah kelas</td><td>${p.pindah.toLocaleString('id-ID')} km²</td></tr>`)}}
+  if(KEC){const f=KEC.features.find(f=>inPoly([lng,lat],f.geometry));if(f){const p=f.properties;rows+=`<tr><td colspan="2" class="h">Kecamatan ${esc(p.nama)}</td></tr><tr><td>Luas</td><td>${p.luas==null?'–':p.luas.toLocaleString('id-ID')+' km²'}</td></tr><tr><td>Kejadian 2013–2023</td><td>${p.kejadian}</td></tr>`+(p.hvA==null?'':`<tr><td>Tinggi + sangat tinggi LR A/C</td><td>${p.hvA.toLocaleString('id-ID')}/${p.hvC.toLocaleString('id-ID')} km²</td></tr><tr><td>Luas berpindah kelas</td><td>${p.pindah.toLocaleString('id-ID')} km²</td></tr>`)}}
   document.getElementById('info').innerHTML=`<table>${rows}</table>`;CLR.hidden=false;
 });
 const INFO0=document.getElementById('info').innerHTML,CLR=document.getElementById('clr');
 function clearSel(){map.removeLayer(mk);map.closePopup();document.getElementById('info').innerHTML=INFO0;CLR.hidden=true}
 CLR.addEventListener('click',clearSel);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel()});
-setBase('D');
+// titik uji (hanya untuk sesi uji: index.html#uji1 atau #uji2)
+const UJ=(location.hash.match(/^#uji([12])$/)||[])[1];
+if(UJ)get('data/titik_uji.json').then(r=>r.json()).then(d=>{L.layerGroup(d[UJ].map(([n,la,lo])=>L.layerGroup([L.circleMarker([la,lo],{radius:4,color:'#101418',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}),L.marker([la,lo],{icon:L.divIcon({className:'lbl uji',html:'<span>'+esc(n)+'</span>',iconSize:[0,0]}),interactive:false,keyboard:false})]))).addTo(map);
+ const h=document.createElement('p');h.className='note';h.innerHTML='<b>Sesi uji set '+UJ+'</b>: titik P1–P5 dan L1–L3 ditampilkan.';document.querySelector('aside').prepend(h)}).catch(()=>{});
+// unduhan: relatif di GitHub Pages; dari host lain diarahkan ke repositori GitHub
+if(!/github\.io$/.test(location.hostname)&&location.protocol!=='file:'&&!/^(localhost|127\.)/.test(location.hostname))document.querySelectorAll('.dl a').forEach(a=>a.href='https://github.com/shuangen89/webgis-majalengka/raw/main/'+a.getAttribute('href'));
+render();
 const zl=()=>document.getElementById('map').classList.toggle('hide-lbl',map.getZoom()<10);map.on('zoomend',zl);zl();
 }
 </script>

@@ -1,0 +1,33 @@
+Hak Cipta (c) 2026 Twin Hosea Widodo Kristyanto. Seluruh hak dilindungi.
+Copyright (c) 2026 Twin Hosea Widodo Kristyanto. All rights reserved.
+
+Repositori ini berisi purwarupa WebGIS kerentanan gerakan tanah Kabupaten
+Majalengka yang merupakan bagian dari disertasi Program Doktor Teknik Geologi,
+Universitas Padjadjaran, dan dikembangkan di Program Studi Geologi, Universitas Indonesia.
+
+1. Kode (index.html) serta peta kerentanan regresi logistik dan frequency ratio skenario A-D, peta konsistensi
+   kelas tinggi, dan inventori gerakan tanah adalah karya penulis.
+   Tanpa izin tertulis dari penulis, dilarang menyalin, mengubah,
+   mendistribusikan ulang, menggunakan untuk tujuan komersial, atau
+   mengakui sebagian maupun seluruhnya sebagai karya pihak lain.
+   Repositori ini dapat dilihat untuk keperluan penilaian akademik dan
+   rujukan dengan menyebutkan sumbernya.
+
+2. Data pihak ketiga tetap menjadi milik pemiliknya masing-masing dan tunduk
+   pada ketentuan mereka:
+   - Peta Zona Kerentanan Gerakan Tanah: Pusat Vulkanologi dan Mitigasi
+     Bencana Geologi (PVMBG), Badan Geologi.
+   - Peta jenis tanah: Bappelitbangda Kabupaten Majalengka.
+   - Batas administrasi: Badan Informasi Geospasial (BIG).
+   - Peta geologi dan data sesar: Badan Geologi dan PuSGeN.
+   - DEMNAS: Badan Informasi Geospasial.
+
+3. Pustaka Leaflet (leaflet.js, leaflet.css, folder images) adalah karya
+   Volodymyr Agafonkin dan kontributor Leaflet, dilisensikan dengan
+   BSD 2-Clause License, dan tidak termasuk dalam pembatasan butir 1.
+
+Cara merujuk:
+Kristyanto, T. H. W. (2026). WebGIS kerentanan gerakan tanah Kabupaten
+Majalengka [Perangkat lunak]. https://github.com/shuangen89/webgis-majalengka
+
+Untuk izin penggunaan, hubungi penulis.
